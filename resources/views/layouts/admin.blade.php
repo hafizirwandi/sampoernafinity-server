@@ -100,6 +100,18 @@
                             </a>
                         @endcan
 
+                        @can('manage packages')
+                            <a
+                                href="{{ route('admin.overlay-templates.index') }}"
+                                title="Template Overlay"
+                                :class="sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''"
+                                class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.overlay-templates.*') ? 'bg-primary-600 text-white' : 'text-text-muted hover:bg-surface-alt hover:text-text' }}"
+                            >
+                                <x-heroicon-o-swatch class="h-5 w-5 shrink-0" />
+                                <span class="truncate" :class="sidebarCollapsed ? 'lg:hidden' : ''">Template Overlay</span>
+                            </a>
+                        @endcan
+
                         @can('manage subscriptions')
                             <a
                                 href="{{ route('admin.subscriptions.index') }}"
@@ -112,6 +124,35 @@
                             </a>
                         @endcan
                     @endcanany
+
+                    @can('view finance')
+                        <p
+                            class="mt-4 mb-1 truncate px-3 text-[11px] font-semibold uppercase tracking-wide text-text-muted"
+                            :class="sidebarCollapsed ? 'lg:hidden' : ''"
+                        >
+                            Keuangan
+                        </p>
+
+                        <a
+                            href="{{ route('admin.finance.dashboard') }}"
+                            title="Dashboard Keuangan"
+                            :class="sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''"
+                            class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.finance.dashboard') ? 'bg-primary-600 text-white' : 'text-text-muted hover:bg-surface-alt hover:text-text' }}"
+                        >
+                            <x-heroicon-o-presentation-chart-line class="h-5 w-5 shrink-0" />
+                            <span class="truncate" :class="sidebarCollapsed ? 'lg:hidden' : ''">Dashboard Keuangan</span>
+                        </a>
+
+                        <a
+                            href="{{ route('admin.finance.report') }}"
+                            title="Laporan Keuangan"
+                            :class="sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''"
+                            class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.finance.report') ? 'bg-primary-600 text-white' : 'text-text-muted hover:bg-surface-alt hover:text-text' }}"
+                        >
+                            <x-heroicon-o-document-chart-bar class="h-5 w-5 shrink-0" />
+                            <span class="truncate" :class="sidebarCollapsed ? 'lg:hidden' : ''">Laporan Keuangan</span>
+                        </a>
+                    @endcan
 
                     @can('manage gifts')
                         <p

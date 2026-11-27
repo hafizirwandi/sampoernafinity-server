@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\LoginLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Title;
@@ -39,6 +40,8 @@ class extends Component
         if (request()->hasSession()) {
             request()->session()->regenerate();
         }
+
+        LoginLog::record(Auth::user(), 'web', 'password');
 
         $this->redirect(route('dashboard'), navigate: true);
     }

@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RolePermissionSeeder::class);
         $this->call(FeatureSeeder::class);
+        $this->call(PackageSeeder::class);
+        $this->call(OverlayTemplateSeeder::class);
         $this->call(GiftSeeder::class);
 
         // Extra dummy users so the Pengguna list has something to paginate/search in local dev.

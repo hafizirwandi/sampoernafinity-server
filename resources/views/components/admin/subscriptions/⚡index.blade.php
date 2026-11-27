@@ -147,7 +147,7 @@ class extends Component
                     <p class="mt-1 text-xs text-text-muted">
                         Paket <span class="font-medium text-text">{{ $subscription->package->name }}</span>
                         &middot; {{ $subscription->started_at->format('d M Y') }} &ndash; {{ $subscription->ended_at->format('d M Y') }}
-                        &middot; disetujui {{ $subscription->approver?->name ?? '-' }}
+                        &middot; {{ $subscription->approver ? 'disetujui '.$subscription->approver->name : (str_starts_with((string) $subscription->notes, 'Pembayaran Midtrans') ? 'dibayar via Midtrans' : 'disetujui -') }}
                     </p>
                 </div>
 

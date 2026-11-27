@@ -28,6 +28,8 @@ class FeatureSeeder extends Seeder
             ['key' => 'game-eliminasi', 'name' => 'Game Eliminasi'],
             ['key' => 'auction-lelang', 'name' => 'Auction (lelang)'],
             ['key' => 'gifter-winner', 'name' => 'Gifter Winner'],
+            ['key' => 'tts', 'name' => 'Baca komentar (TTS)'],
+            ['key' => 'goal-overlay-pro', 'name' => 'Overlay — style Pro (semua widget)'],
         ];
 
         foreach ($features as $index => $feature) {

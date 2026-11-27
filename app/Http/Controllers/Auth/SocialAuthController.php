@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\LoginLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,18 @@ class SocialAuthController extends Controller
     public function redirect(Request $request, string $provider): RedirectResponse
     {
         abort_unless(in_array($provider, self::PROVIDERS, true), 404);
+
+        // The provider always sends the user back to APP_URL's host. If this
+        // request came in on another host (localhost vs 127.0.0.1, www vs
+        // bare domain), the session cookie holding the OAuth state wouldn't
+        // reach the callback, so hop over to the canonical host first.
+        // Only the host is compared: behind a TLS-terminating proxy the
+        // request can look like http even on the https site, and comparing
+        // the scheme too would redirect in a loop.
+        $canonical = rtrim(config('app.url'), '/');
+        if (strcasecmp($request->getHost(), (string) parse_url($canonical, PHP_URL_HOST)) !== 0) {
+            return redirect()->away($canonical.$request->getRequestUri());
+        }
 
         // The Electron app opens this route in the system browser with
         // ?client=desktop. Stash that in the session so the callback below
@@ -72,11 +85,13 @@ class SocialAuthController extends Controller
 
         if (request()->session()->pull('oauth_client') === 'desktop') {
             $token = $user->createToken('desktop-app-oauth')->plainTextToken;
+            LoginLog::record($user, 'desktop', $provider);
 
             return redirect()->away($this->desktopCallbackUrl(['token' => $token]));
         }
 
         Auth::login($user, remember: true);
+        LoginLog::record($user, $user->can('access admin') ? 'admin' : 'web', $provider);
 
         request()->session()->regenerate();
 

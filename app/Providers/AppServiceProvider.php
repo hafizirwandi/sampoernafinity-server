@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\MidtransClient;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use SocialiteProviders\Discord\DiscordExtendSocialite;
@@ -14,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(MidtransClient::class, fn () => MidtransClient::fromConfig());
     }
 
     /**

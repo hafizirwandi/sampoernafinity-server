@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\LoginLog;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -50,6 +51,7 @@ class extends Component
         }
 
         Auth::login($user, $this->remember);
+        LoginLog::record($user, 'admin', 'password');
 
         if (request()->hasSession()) {
             request()->session()->regenerate();

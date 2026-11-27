@@ -24,6 +24,7 @@ class RolePermissionSeeder extends Seeder
             'manage packages',
             'manage subscriptions',
             'manage gifts',
+            'view finance',
         ];
 
         foreach ($permissions as $permission) {

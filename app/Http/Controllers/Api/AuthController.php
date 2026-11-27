@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\LoginLog;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,18 +39,28 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken($credentials['device_name'] ?? 'desktop-app')->plainTextToken;
+        LoginLog::record($user, 'desktop', 'password', $request);
 
         return response()->json([
             'token' => $token,
-            'user' => $user,
+            'user' => $this->userPayload($user),
         ]);
     }
 
     public function me(Request $request): JsonResponse
     {
         return response()->json([
-            'user' => $request->user(),
+            'user' => $this->userPayload($request->user()),
         ]);
+    }
+
+    /**
+     * User plus their current entitlements (feature keys + active
+     * subscriptions), so the desktop app can show only paid-for menus.
+     */
+    private function userPayload(User $user): array
+    {
+        return [...$user->toArray(), ...$user->entitlements()];
     }
 
     public function logout(Request $request): JsonResponse

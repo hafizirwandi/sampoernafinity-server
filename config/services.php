@@ -47,4 +47,12 @@ return [
         'redirect' => env('DISCORD_REDIRECT_URI'),
     ],
 
+    // Midtrans payment gateway (Snap). Sandbox by default; set
+    // MIDTRANS_IS_PRODUCTION=true together with production keys to go live.
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
 ];

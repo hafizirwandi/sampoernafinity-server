@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\FinanceExportController;
 use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\DesktopDownloadController;
 use App\Http\Middleware\RedirectIfAdmin;
@@ -14,6 +15,10 @@ Route::view('/', 'landing')->name('landing');
 // installer listed in public/downloads/desktop/latest.yml.
 Route::redirect('/download', '/#download')->name('download');
 Route::get('/download/windows', [DesktopDownloadController::class, 'windows'])->name('download.windows');
+
+// Where Midtrans Snap sends the buyer after paying. Purely informational —
+// the subscription is activated by the webhook / the app's status check.
+Route::view('/payment/finish', 'payments.finish')->name('payments.finish');
 
 // Customer-facing area: creators log in here to see their own dashboard,
 // active packages, and the manual book. Admin/staff accounts are redirected
@@ -57,6 +62,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::middleware('permission:manage users')->group(function () {
             Route::livewire('/users', 'admin.users.index')->name('users.index');
+            Route::livewire('/users/{user}', 'admin.users.show')->name('users.show');
         });
 
         Route::middleware('permission:manage admin users')->group(function () {
@@ -73,10 +79,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::middleware('permission:manage packages')->group(function () {
             Route::livewire('/packages', 'admin.packages.index')->name('packages.index');
+            Route::livewire('/overlay-templates', 'admin.overlay-templates.index')->name('overlay-templates.index');
         });
 
         Route::middleware('permission:manage subscriptions')->group(function () {
             Route::livewire('/subscriptions', 'admin.subscriptions.index')->name('subscriptions.index');
+        });
+
+        Route::middleware('permission:view finance')->prefix('finance')->name('finance.')->group(function () {
+            Route::livewire('/', 'admin.finance.dashboard')->name('dashboard');
+            Route::livewire('/report', 'admin.finance.report')->name('report');
+            Route::get('/export/excel', [FinanceExportController::class, 'excel'])->name('export.excel');
+            Route::get('/export/pdf', [FinanceExportController::class, 'pdf'])->name('export.pdf');
         });
 
         Route::middleware('permission:manage gifts')->group(function () {
