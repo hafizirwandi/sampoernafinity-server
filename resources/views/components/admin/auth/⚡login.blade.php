@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\BlockedEmail;
 use App\Models\LoginLog;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +36,12 @@ class extends Component
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'login' => 'Email/username atau kata sandi salah.',
+            ]);
+        }
+
+        if (BlockedEmail::isBlocked($user->email)) {
+            throw ValidationException::withMessages([
+                'login' => 'Email ini diblokir dan tidak bisa digunakan.',
             ]);
         }
 

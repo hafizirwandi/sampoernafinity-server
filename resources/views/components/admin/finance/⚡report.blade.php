@@ -183,12 +183,13 @@ class extends Component
                             @endif
                         </td>
                         <td class="px-4 py-2">
-                            @can('manage users')
-                                <a href="{{ route('admin.users.show', $payment->user) }}" wire:navigate class="font-medium hover:underline">{{ $payment->user->name }}</a>
+                            @if ($payment->user && auth()->user()->can('manage users'))
+                                <a href="{{ route('admin.users.show', $payment->user) }}" wire:navigate class="font-medium hover:underline">{{ $payment->customerName() }}</a>
                             @else
-                                <span class="font-medium">{{ $payment->user->name }}</span>
-                            @endcan
-                            <span class="block text-xs text-text-muted">{{ $payment->user->email }}</span>
+                                <span class="font-medium">{{ $payment->customerName() }}</span>
+                                @unless ($payment->user) <span class="text-[11px] text-text-muted">(akun dihapus)</span> @endunless
+                            @endif
+                            <span class="block text-xs text-text-muted">{{ $payment->customerEmail() }}</span>
                         </td>
                         <td class="whitespace-nowrap px-4 py-2">{{ $payment->package->name }}</td>
                         <td class="whitespace-nowrap px-4 py-2">{{ FinanceReport::methodLabel($payment->payment_type) }}</td>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\BlockedEmail;
 use App\Models\LoginLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -48,6 +49,15 @@ class SocialAuthController extends Controller
 
         $socialUser = Socialite::driver($provider)->user();
 
+        // Blocked emails can neither sign in nor auto-register via Google/Discord.
+        if (BlockedEmail::isBlocked($socialUser->getEmail())) {
+            if (request()->session()->pull('oauth_client') === 'desktop') {
+                return redirect()->away($this->desktopCallbackUrl(['error' => 'account_blocked']));
+            }
+
+            return redirect()->route('login')->with('status', 'Email ini diblokir dan tidak bisa digunakan.');
+        }
+
         $user = User::query()
             ->where('provider_name', $provider)
             ->where('provider_id', $socialUser->getId())
@@ -75,7 +85,7 @@ class SocialAuthController extends Controller
             }
         }
 
-        if (! $user->is_active) {
+        if (! $user->is_active || BlockedEmail::isBlocked($user->email)) {
             if (request()->session()->pull('oauth_client') === 'desktop') {
                 return redirect()->away($this->desktopCallbackUrl(['error' => 'account_disabled']));
             }

@@ -18,6 +18,8 @@ class Payment extends Model
     protected $fillable = [
         'order_id',
         'user_id',
+        'customer_name',
+        'customer_email',
         'package_id',
         'package_subscription_id',
         'gross_amount',
@@ -29,6 +31,7 @@ class Payment extends Model
         'payment_type',
         'last_response',
         'paid_at',
+        'recorded_by',
     ];
 
     protected $hidden = [
@@ -57,6 +60,27 @@ class Payment extends Model
     public function subscription(): BelongsTo
     {
         return $this->belongsTo(PackageSubscription::class, 'package_subscription_id');
+    }
+
+    public function recorder(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    /** Buyer's name even after their account was deleted. */
+    public function customerName(): string
+    {
+        return $this->user?->name ?? $this->customer_name ?? '(akun dihapus)';
+    }
+
+    public function customerEmail(): string
+    {
+        return $this->user?->email ?? $this->customer_email ?? '-';
+    }
+
+    public function isManual(): bool
+    {
+        return str_starts_with((string) $this->payment_type, 'manual_');
     }
 
     public function statusLabel(): string

@@ -40,6 +40,8 @@ class PaymentService
         $payment = Payment::create([
             'order_id' => 'SF-'.now()->format('ymdHis').'-'.Str::upper(Str::random(6)),
             'user_id' => $user->id,
+            'customer_name' => $user->name,
+            'customer_email' => $user->email,
             'package_id' => $package->id,
             'gross_amount' => $amount,
             'status' => 'pending',

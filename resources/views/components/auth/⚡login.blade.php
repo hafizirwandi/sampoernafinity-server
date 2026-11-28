@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\BlockedEmail;
 use App\Models\LoginLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -22,6 +23,12 @@ class extends Component
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ]);
+
+        if (BlockedEmail::isBlocked($credentials['email'])) {
+            throw ValidationException::withMessages([
+                'email' => 'Email ini diblokir dan tidak bisa digunakan.',
+            ]);
+        }
 
         if (! Auth::attempt($credentials, $this->remember)) {
             throw ValidationException::withMessages([

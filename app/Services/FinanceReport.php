@@ -113,6 +113,8 @@ class FinanceReport
             ->when($this->paymentType, fn ($q) => $q->where('payment_type', $this->paymentType))
             ->when($this->search !== '', fn ($q) => $q->where(fn ($inner) => $inner
                 ->where('order_id', 'like', "%{$this->search}%")
+                ->orWhere('customer_name', 'like', "%{$this->search}%")
+                ->orWhere('customer_email', 'like', "%{$this->search}%")
                 ->orWhereHas('user', fn ($u) => $u
                     ->where('name', 'like', "%{$this->search}%")
                     ->orWhere('email', 'like', "%{$this->search}%"))))
@@ -291,6 +293,10 @@ class FinanceReport
             'qris' => 'QRIS',
             'cstore' => 'Minimarket',
             'akulaku' => 'Akulaku',
+            'manual_transfer' => 'Manual · Transfer langsung',
+            'manual_cash' => 'Manual · Tunai',
+            'manual_other' => 'Manual · Lainnya',
+            'manual_free' => 'Manual · Gratis / promo',
             'kredivo' => 'Kredivo',
             default => \Illuminate\Support\Str::headline($type),
         };

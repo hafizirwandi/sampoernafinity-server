@@ -67,7 +67,7 @@
                     <td class="mono">{{ $payment->order_id }}</td>
                     <td>{{ $payment->created_at->timezone($tz)->format('d/m/Y H:i') }}</td>
                     <td>{{ $payment->paid_at?->timezone($tz)->format('d/m/Y H:i') ?? '-' }}</td>
-                    <td>{{ $payment->user?->name }}<br><span class="muted">{{ $payment->user?->email }}</span></td>
+                    <td>{{ $payment->customerName() }}<br><span class="muted">{{ $payment->customerEmail() }}</span></td>
                     <td>{{ $payment->package?->name }}</td>
                     <td>{{ FinanceReport::methodLabel($payment->payment_type) }}</td>
                     <td>{{ $payment->statusLabel() }}</td>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\BlockedEmail;
 use App\Models\LoginLog;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +24,12 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:255'],
         ]);
+
+        if (BlockedEmail::isBlocked($credentials['email'])) {
+            throw ValidationException::withMessages([
+                'email' => ['Email ini diblokir dan tidak bisa digunakan.'],
+            ]);
+        }
 
         $user = User::query()->where('email', $credentials['email'])->first();
 
