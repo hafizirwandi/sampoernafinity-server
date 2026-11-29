@@ -335,37 +335,79 @@
             </p>
         </section>
 
-        {{-- Pricing --}}
-        <section id="harga" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
+        {{-- Pricing (same packages the member area and desktop app sell) --}}
+        @php
+            $pricingPackages = \App\Models\Package::query()->where('is_active', true)
+                ->with(['features' => fn ($q) => $q->orderBy('sort_order')])->orderBy('price')->get();
+            $perUnit = ['day' => 'hari', 'week' => 'minggu', 'month' => 'bulan', 'year' => 'tahun'];
+            $freeItems = array_merge(
+                ['Dashboard & Analytics LIVE', 'Overlay OBS (1 style gratis per widget)', 'Game Mini', 'Simulator tanpa LIVE'],
+                \App\Models\Feature::where('is_free', true)->orderBy('sort_order')->pluck('name')->all(),
+            );
+            $ctaUrl = auth()->check() ? route('member.packages') : route('login');
+            $featuredId = $pricingPackages->count() > 1 ? $pricingPackages->last()->id : null;
+        @endphp
+        <section id="harga" class="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 sm:py-24">
             <div class="text-center">
                 <span class="text-xs font-semibold uppercase tracking-wide text-primary-600">Harga</span>
-                <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Pilih trigger sesuai kebutuhan</h2>
-                <p class="mt-2 text-sm text-text-muted">Bayar hanya untuk trigger yang kamu pakai, saldo bisa ditambah kapan saja. Harga di bawah masih contoh.</p>
+                <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Pilih paket sesuai kebutuhan</h2>
+                <p class="mt-2 text-sm text-text-muted">Mulai gratis, upgrade kapan saja. Bayar lewat Midtrans (VA, e-wallet, QRIS) dan fitur langsung aktif.</p>
             </div>
 
-            <div class="mt-8 rounded-2xl border border-border bg-surface p-6 sm:p-8">
-                @foreach ([
-                    ['name' => 'Trigger Join', 'price' => 'Rp 5.000'],
-                    ['name' => 'Trigger Comment', 'price' => 'Rp 10.000'],
-                    ['name' => 'Trigger Follow', 'price' => 'Rp 5.000'],
-                    ['name' => 'Trigger Gift', 'price' => 'Rp 15.000'],
-                    ['name' => 'Action Overlay Custom', 'price' => 'Rp 20.000'],
-                ] as $item)
-                    <div class="flex items-center justify-between border-b border-border py-3 text-sm last:border-0">
-                        <span>{{ $item['name'] }}</span>
-                        <span class="font-medium text-text-muted">{{ $item['price'] }}/bulan</span>
-                    </div>
-                @endforeach
-
-                <div class="mt-4 flex items-center justify-between rounded-lg bg-surface-alt px-4 py-3">
-                    <span class="text-sm font-semibold">Total kalau semua diaktifkan</span>
-                    <span class="text-sm font-bold text-primary-600">Rp 55.000/bulan</span>
+            <div @class([
+                'mx-auto mt-8 grid grid-cols-1 gap-4',
+                'max-w-5xl md:grid-cols-3' => $pricingPackages->count() === 2,
+                'max-w-3xl md:grid-cols-2' => $pricingPackages->count() === 1,
+                'md:grid-cols-2 lg:grid-cols-4' => $pricingPackages->count() >= 3,
+            ])>
+                {{-- Free --}}
+                <div class="flex flex-col rounded-2xl border border-border bg-surface p-6">
+                    <h3 class="text-lg font-semibold">Gratis</h3>
+                    <p class="mt-1"><span class="text-3xl font-bold">Rp 0</span></p>
+                    <p class="mt-2 text-sm text-text-muted">Coba dulu tanpa bayar.</p>
+                    <ul class="mt-5 flex-1 space-y-2 text-sm">
+                        @foreach ($freeItems as $item)
+                            <li class="flex items-start gap-2"><x-heroicon-o-check class="mt-0.5 h-4 w-4 shrink-0 text-green-600" /><span>{{ $item }}</span></li>
+                        @endforeach
+                    </ul>
+                    <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="mt-6 block rounded-lg border border-border px-4 py-2.5 text-center text-sm font-semibold hover:bg-surface-alt">Mulai gratis</a>
                 </div>
 
-                <a href="{{ route('login') }}" class="mt-6 block rounded-lg bg-primary-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-primary-700">
-                    Isi Saldo &amp; Aktifkan
-                </a>
+                @foreach ($pricingPackages as $pkg)
+                    @php $featured = $pkg->id === $featuredId; @endphp
+                    <div @class([
+                        'relative flex flex-col rounded-2xl border bg-surface p-6',
+                        'border-primary-600 shadow-lg shadow-primary-900/10' => $featured,
+                        'border-border' => ! $featured,
+                    ])>
+                        @if ($featured)
+                            <span class="absolute right-4 top-4 rounded-full bg-primary-600 px-2 py-0.5 text-[11px] font-semibold text-white">Paling lengkap</span>
+                        @endif
+                        <h3 class="text-lg font-semibold">{{ $pkg->name }}</h3>
+                        <p class="mt-1">
+                            <span class="text-3xl font-bold">Rp {{ number_format($pkg->price, 0, ',', '.') }}</span>
+                            <span class="text-sm text-text-muted">/{{ $perUnit[$pkg->duration_unit] ?? $pkg->durationLabel() }}</span>
+                        </p>
+                        @if ($pkg->description)
+                            <p class="mt-2 text-sm text-text-muted">{{ $pkg->description }}</p>
+                        @endif
+                        <ul class="mt-5 flex-1 space-y-2 text-sm">
+                            @foreach ($pkg->features as $feature)
+                                <li class="flex items-start gap-2"><x-heroicon-o-check class="mt-0.5 h-4 w-4 shrink-0 text-green-600" /><span>{{ $feature->name }}</span></li>
+                            @endforeach
+                        </ul>
+                        <a href="{{ $ctaUrl }}" @class([
+                            'mt-6 block rounded-lg px-4 py-2.5 text-center text-sm font-semibold',
+                            'bg-primary-600 text-white hover:bg-primary-700' => $featured || $pricingPackages->count() === 1,
+                            'border border-primary-600 text-primary-600 hover:bg-primary-600/5' => ! ($featured || $pricingPackages->count() === 1),
+                        ])>Langganan {{ $pkg->name }}</a>
+                    </div>
+                @endforeach
             </div>
+
+            @if ($pricingPackages->isEmpty())
+                <p class="mt-6 text-center text-sm text-text-muted">Paket berlangganan sedang disiapkan.</p>
+            @endif
         </section>
 
         {{-- FAQ --}}
@@ -379,9 +421,10 @@
                 <div class="mt-8 space-y-3">
                     @foreach ([
                         ['q' => 'Apa itu ' . config('app.name') . '?', 'a' => 'Platform yang menghubungkan event live TikTok-mu (join, komentar, gift, dst) ke overlay, suara, atau aksi otomatis lainnya.'],
-                        ['q' => 'Trigger apa saja yang didukung?', 'a' => 'Dimulai dari join, lalu bertahap ditambah comment, gift, follow, like, dan share.'],
-                        ['q' => 'Perlu install aplikasi atau bisa lewat browser?', 'a' => 'Dua-duanya direncanakan tersedia: aplikasi desktop untuk Windows dan akses lewat web.'],
-                        ['q' => 'Apakah bisa dipakai gratis?', 'a' => 'Dashboard dasar gratis, trigger tertentu berbayar per bulan sesuai yang kamu aktifkan.'],
+                        ['q' => 'Event apa saja yang didukung?', 'a' => 'Komentar, gift, like, follow, share, dan subscribe. Semuanya bisa memicu overlay, suara, Baca Komentar, Game Mini, atau aksi otomatis lainnya.'],
+                        ['q' => 'Perlu install aplikasi atau bisa lewat browser?', 'a' => 'Aplikasi desktop (Windows, macOS, Linux) menjalankan semua aksi dan overlay saat LIVE. Akun, langganan, riwayat transaksi, dan Analytics bisa dibuka lewat web.'],
+                        ['q' => 'Apakah bisa dipakai gratis?', 'a' => 'Bisa. Dashboard, Analytics, overlay dengan style gratis, Game Mini, dan Simulator gratis. Aksi & Event, Soundboard, Baca Komentar, dan style overlay Pro tersedia lewat paket berlangganan.'],
+                        ['q' => 'Bagaimana cara bayarnya?', 'a' => 'Pilih paket di menu Paket & Harga (web atau aplikasi), lalu bayar lewat Midtrans: Virtual Account, e-wallet, atau QRIS. Paket langsung aktif setelah pembayaran berhasil.'],
                     ] as $item)
                         <div x-data="{ open: false }" class="rounded-xl border border-border bg-surface">
                             <button type="button" x-on:click="open = !open" class="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm font-medium">
