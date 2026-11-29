@@ -19,6 +19,7 @@ class OverlayTemplate extends Model
         'subathon' => 'Timer / Subathon',
         'gift-alert' => 'Animasi Gift LIVE',
         'voting' => 'Overlay Voting',
+        'tts' => 'Overlay TTS (teks komentar)',
     ];
 
     protected $fillable = [

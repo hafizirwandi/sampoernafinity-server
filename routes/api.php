@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AppVersionController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\GiftController;
+use App\Http\Controllers\Api\LiveSessionController;
 use App\Http\Controllers\Api\MidtransNotificationController;
 use App\Http\Controllers\Api\OverlayTemplateController;
 use App\Http\Controllers\Api\PackageController;
@@ -30,6 +31,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/packages', [PackageController::class, 'index'])->name('api.packages');
     Route::get('/billing', [BillingController::class, 'index'])->name('api.billing');
+    Route::post('/live-sessions/sync', [LiveSessionController::class, 'sync'])->middleware('throttle:30,1')->name('api.live-sessions.sync');
     Route::get('/overlay-templates', [OverlayTemplateController::class, 'index'])->name('api.overlay-templates');
     Route::post('/payments', [PaymentController::class, 'store'])->middleware('throttle:10,1')->name('api.payments.store');
     Route::get('/payments/{orderId}', [PaymentController::class, 'show'])->name('api.payments.show');

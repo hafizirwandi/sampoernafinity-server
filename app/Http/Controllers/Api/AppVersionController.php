@@ -19,7 +19,7 @@ class AppVersionController extends Controller
         return response()->json([
             'latest_version' => $release['version'] ?? null,
             'min_version' => DesktopRelease::minVersion(),
-            'download_url' => route('download.windows'),
+            'download_url' => route('download'),
         ]);
     }
 }

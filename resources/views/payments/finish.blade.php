@@ -2,8 +2,8 @@
     // Midtrans appends ?order_id=…&status_code=…&transaction_status=… to the
     // finish URL. Only used for the message — never trusted for activation.
     $status = request('transaction_status');
-    $paid = in_array($status, ['settlement', 'capture'], true);
-    $pending = $status === 'pending';
+    $paid = isset($payment) && $payment ? $payment->status === 'paid' : in_array($status, ['settlement', 'capture'], true);
+    $pending = isset($payment) && $payment ? $payment->status === 'pending' : $status === 'pending';
 @endphp
 
 @component('layouts.guest', ['title' => 'Pembayaran'])
@@ -23,6 +23,12 @@
             <p class="text-xs text-text-muted">No. pesanan: {{ request('order_id') }}</p>
         @endif
 
-        <p class="pt-2 text-xs text-text-muted">Halaman ini boleh ditutup.</p>
+        @auth
+            @unless (auth()->user()->can('access admin'))
+                <a href="{{ route('member.transactions') }}" class="mt-2 inline-block rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">Lihat riwayat transaksi</a>
+            @endunless
+        @else
+            <p class="pt-2 text-xs text-text-muted">Halaman ini boleh ditutup.</p>
+        @endauth
     </div>
 @endcomponent

@@ -11,14 +11,42 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('landing');
 
-// Desktop app downloads. /download/windows always points at the newest
-// installer listed in public/downloads/desktop/latest.yml.
+// ID | EN language toggle (member area). Remembered for a year.
+Route::get('/locale/{locale}', function (string $locale) {
+    abort_unless(in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED, true), 404);
+
+    return back()->withCookie(cookie()->forever('locale', $locale));
+})->name('locale.switch');
+
+// Desktop app downloads. /download/{platform}/{variant?} always points at the
+// newest build listed in public/downloads/desktop/latest*.yml.
 Route::redirect('/download', '/#download')->name('download');
 Route::get('/download/windows', [DesktopDownloadController::class, 'windows'])->name('download.windows');
+Route::get('/download/{platform}/{variant?}', [DesktopDownloadController::class, 'download'])
+    ->whereIn('platform', ['windows', 'macos', 'linux'])
+    ->whereIn('variant', ['exe', 'intel', 'apple', 'appimage', 'deb'])
+    ->name('download.platform');
 
 // Where Midtrans Snap sends the buyer after paying. Purely informational —
 // the subscription is activated by the webhook / the app's status check.
-Route::view('/payment/finish', 'payments.finish')->name('payments.finish');
+Route::get('/payment/finish', function (\Illuminate\Http\Request $request, \App\Services\PaymentService $payments) {
+    // Logged-in web buyers: confirm with Midtrans right away so the result is
+    // accurate even before the webhook arrives. Desktop buyers (browser not
+    // logged in) just see the generic message.
+    $payment = null;
+    if ($request->user() && $request->query('order_id')) {
+        $payment = $request->user()->payments()->where('order_id', $request->query('order_id'))->first();
+        if ($payment) {
+            try {
+                $payment = $payments->syncStatus($payment);
+            } catch (\RuntimeException) {
+                // Fall back to the query-string status below.
+            }
+        }
+    }
+
+    return view('payments.finish', ['payment' => $payment]);
+})->name('payments.finish');
 
 // Customer-facing area: creators log in here to see their own dashboard,
 // active packages, and the manual book. Admin/staff accounts are redirected
@@ -40,6 +68,10 @@ Route::post('/logout', function (Request $request) {
 
 Route::middleware(['auth', RedirectIfAdmin::class])->group(function () {
     Route::livewire('/dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('/analytics', 'member.analytics')->name('member.analytics');
+    Route::livewire('/paket', 'member.packages')->name('member.packages');
+    Route::livewire('/transaksi', 'member.transactions')->name('member.transactions');
+    Route::livewire('/unduh', 'member.download')->name('member.download');
 });
 
 // Admin area: separate login address, not linked from the public site.

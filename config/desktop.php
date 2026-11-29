@@ -21,8 +21,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | Folder (relative to public/) holding the files electron-builder
-    | produces for each Windows release: the Setup .exe, its .blockmap, and
-    | latest.yml. The desktop app's auto-updater polls latest.yml in this
+    | produces for each release: Windows (Setup .exe, .blockmap, latest.yml),
+    | macOS (.dmg, .zip, blockmaps, latest-mac.yml) and Linux (.AppImage,
+    | .deb, latest-linux.yml). The desktop app's auto-updater polls latest.yml in this
     | same folder, so uploading a new set here is all a release takes.
     | Upload latest.yml LAST so clients never see a version whose installer
     | isn't fully there yet.
@@ -49,15 +50,16 @@ return [
     | Platforms
     |--------------------------------------------------------------------------
     |
-    | Only Windows ships today; the others are listed on the landing page as
-    | "coming soon" until a build exists for them.
+    | A platform shows a download button once its manifest and build files
+    | are in the release folder; until then it is listed as "coming soon".
     |
     */
 
     'platforms' => [
-        'windows' => ['label' => 'Windows', 'requirement' => 'Windows 10 / 11 (64-bit)', 'available' => true],
-        'macos' => ['label' => 'macOS', 'requirement' => 'macOS 11 ke atas', 'available' => false],
-        'linux' => ['label' => 'Linux', 'requirement' => 'AppImage / .deb', 'available' => false],
+        'windows' => ['label' => 'Windows', 'requirement' => 'Windows 10 / 11 (64-bit)'],
+        'macos' => ['label' => 'macOS', 'requirement' => 'macOS 11+ · Intel & Apple Silicon'],
+        'linux' => ['label' => 'Linux', 'requirement' => 'AppImage / .deb (64-bit)'],
     ],
+
 
 ];

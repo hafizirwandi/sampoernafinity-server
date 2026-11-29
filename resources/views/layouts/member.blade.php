@@ -4,7 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>{{ isset($heading) ? $heading . ' - ' . config('app.name') : config('app.name') }}</title>
+        @php $headingText = isset($heading) ? (\Illuminate\Support\Facades\Lang::has('member.headings.'.$heading) ? __('member.headings.'.$heading) : $heading) : null; @endphp
+        <title>{{ $headingText ? $headingText . ' - ' . config('app.name') : config('app.name') }}</title>
 
         <script>
             (function () {
@@ -46,15 +47,28 @@
                 </div>
 
                 <nav class="flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 py-4">
-                    <a
-                        href="{{ route('dashboard') }}"
-                        title="Dashboard"
-                        :class="sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''"
-                        class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-primary-600 text-white' : 'text-text-muted hover:bg-surface-alt hover:text-text' }}"
-                    >
-                        <x-heroicon-o-home class="h-5 w-5 shrink-0" />
-                        <span class="truncate" :class="sidebarCollapsed ? 'lg:hidden' : ''">Dashboard</span>
-                    </a>
+                    @php
+                        // Same menu as the desktop app's "Selamat datang" section, plus the download page.
+                        $memberNav = [
+                            ['route' => 'dashboard', 'label' => __('member.nav.dashboard'), 'icon' => 'heroicon-o-home'],
+                            ['route' => 'member.analytics', 'label' => __('member.nav.analytics'), 'icon' => 'heroicon-o-chart-bar'],
+                            ['route' => 'member.packages', 'label' => __('member.nav.packages'), 'icon' => 'heroicon-o-sparkles'],
+                            ['route' => 'member.transactions', 'label' => __('member.nav.transactions'), 'icon' => 'heroicon-o-receipt-percent'],
+                            ['route' => 'member.download', 'label' => __('member.nav.download'), 'icon' => 'heroicon-o-arrow-down-tray'],
+                        ];
+                    @endphp
+                    @foreach ($memberNav as $item)
+                        <a
+                            href="{{ route($item['route']) }}"
+                            wire:navigate
+                            title="{{ $item['label'] }}"
+                            :class="sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''"
+                            class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs($item['route']) ? 'bg-primary-600 text-white' : 'text-text-muted hover:bg-surface-alt hover:text-text' }}"
+                        >
+                            <x-dynamic-component :component="$item['icon']" class="h-5 w-5 shrink-0" />
+                            <span class="truncate" :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ $item['label'] }}</span>
+                        </a>
+                    @endforeach
                 </nav>
 
                 <div class="shrink-0 border-t border-border">
@@ -62,14 +76,14 @@
                     <button
                         type="button"
                         x-on:click="sidebarCollapsed = !sidebarCollapsed"
-                        :title="sidebarCollapsed ? 'Perluas menu' : 'Ciutkan menu'"
+                        :title="sidebarCollapsed ? '{{ __('member.expand') }}' : '{{ __('member.collapse') }}'"
                         :class="sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''"
                         class="hidden w-full items-center gap-3 px-3 py-3 text-sm font-medium text-text-muted hover:bg-surface-alt hover:text-text lg:flex"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-5 w-5 shrink-0 transition-transform duration-200" :class="sidebarCollapsed ? 'rotate-180' : ''">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
                         </svg>
-                        <span class="truncate" :class="sidebarCollapsed ? 'lg:hidden' : ''">Ciutkan menu</span>
+                        <span class="truncate" :class="sidebarCollapsed ? 'lg:hidden' : ''">{{ __('member.collapse') }}</span>
                     </button>
                 </div>
             </aside>
@@ -89,9 +103,19 @@
                     </button>
 
                     <h1 class="min-w-0 flex-1 truncate text-base font-semibold sm:text-lg">
-                        {{ $heading ?? '' }}
+                        {{ $headingText ?? '' }}
                     </h1>
 
+                    {{-- ID | EN toggle, same as the desktop app --}}
+                    <div class="inline-flex overflow-hidden rounded-lg border border-border text-xs font-semibold" role="group" aria-label="{{ __('member.language') }}">
+                        @foreach (['id' => 'ID', 'en' => 'EN'] as $code => $label)
+                            <a href="{{ route('locale.switch', $code) }}" @class([
+                                'px-2.5 py-1.5',
+                                'bg-primary-600 text-white' => app()->getLocale() === $code,
+                                'text-text-muted hover:bg-surface-alt hover:text-text' => app()->getLocale() !== $code,
+                            ])>{{ $label }}</a>
+                        @endforeach
+                    </div>
                     <x-ui.theme-toggle />
 
                     <div x-data="{ open: false }" class="relative">
@@ -121,7 +145,7 @@
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-text-muted hover:bg-surface-alt hover:text-text">
-                                    Keluar
+                                    {{ __('member.logout') }}
                                 </button>
                             </form>
                         </div>

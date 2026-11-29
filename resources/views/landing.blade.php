@@ -261,14 +261,15 @@
 
         {{-- Download --}}
         @php
-            $desktopRelease = \App\Support\DesktopRelease::latest();
+            $desktopReleases = \App\Support\DesktopRelease::all();
+            $detectedPlatform = \App\Support\DesktopRelease::detectPlatform(request()->userAgent());
             $platformIcons = ['windows' => 'heroicon-o-computer-desktop', 'macos' => 'heroicon-o-computer-desktop', 'linux' => 'heroicon-o-command-line'];
         @endphp
         <section id="download" class="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 sm:py-24">
             <div class="text-center">
                 <span class="text-xs font-semibold uppercase tracking-wide text-primary-600">Download</span>
                 <h2 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Pasang aplikasi <span class="text-primary-600">desktop</span></h2>
-                <p class="mt-2 text-sm text-text-muted">Aplikasi akan memperbarui dirinya sendiri setiap ada versi baru, jadi cukup download sekali.</p>
+                <p class="mt-2 text-sm text-text-muted">Tersedia untuk Windows, macOS, dan Linux. Cukup download sekali, aplikasi mengecek versi baru secara otomatis.</p>
             </div>
 
             @if (session('download_status'))
@@ -279,56 +280,58 @@
 
             <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
                 @foreach (config('desktop.platforms') as $key => $platform)
-                    @php $ready = $platform['available'] && ($key !== 'windows' || $desktopRelease); @endphp
+                    @php $release = $desktopReleases[$key] ?? null; $mine = $key === $detectedPlatform; @endphp
                     <div @class([
                         'relative flex flex-col rounded-2xl border p-6',
-                        'border-primary-200 bg-surface shadow-lg shadow-primary-900/5' => $ready,
-                        'border-border bg-surface-alt' => ! $ready,
+                        'border-primary-200 bg-surface shadow-lg shadow-primary-900/5' => $release && $mine,
+                        'border-border bg-surface' => $release && ! $mine,
+                        'border-border bg-surface-alt' => ! $release,
                     ])>
-                        @unless ($ready)
-                            <span class="absolute right-4 top-4 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-700">
-                                {{ $platform['available'] ? 'Segera' : 'Coming Soon' }}
-                            </span>
-                        @endunless
+                        @if (! $release)
+                            <span class="absolute right-4 top-4 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-700">Segera</span>
+                        @elseif ($mine)
+                            <span class="absolute right-4 top-4 rounded-full bg-primary-50 px-2 py-0.5 text-[11px] font-medium text-primary-700">{{ __('member.download.your_device') }}</span>
+                        @endif
 
                         <div @class([
                             'flex h-10 w-10 items-center justify-center rounded-xl',
-                            'bg-primary-600 text-white' => $ready,
-                            'bg-surface text-text-muted' => ! $ready,
+                            'bg-primary-600 text-white' => $release,
+                            'bg-surface text-text-muted' => ! $release,
                         ])>
                             <x-dynamic-component :component="$platformIcons[$key] ?? 'heroicon-o-computer-desktop'" class="h-5 w-5" />
                         </div>
 
                         <h3 class="mt-4 text-base font-semibold">{{ $platform['label'] }}</h3>
                         <p class="mt-1 text-xs text-text-muted">{{ $platform['requirement'] }}</p>
-
-                        @if ($ready && $key === 'windows')
-                            <p class="mt-3 text-xs text-text-muted">
-                                Versi {{ $desktopRelease['version'] }}
-                                @if ($desktopRelease['size'])
-                                    &middot; {{ number_format($desktopRelease['size'] / 1048576, 1) }} MB
-                                @endif
-                            </p>
+                        @if ($release)
+                            <p class="mt-3 text-xs text-text-muted">Versi {{ $release['version'] }}</p>
                         @endif
 
-                        <div class="mt-auto pt-6">
-                            @if ($ready)
-                                <a href="{{ route('download.'.$key) }}" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-700">
-                                    <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
-                                    Download untuk {{ $platform['label'] }}
-                                </a>
+                        <div class="mt-auto space-y-2 pt-6">
+                            @if ($release)
+                                @foreach ($release['files'] as $variant => $file)
+                                    <a href="{{ route('download.platform', [$key, $variant]) }}" @class([
+                                        'inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold',
+                                        'bg-primary-600 text-white hover:bg-primary-700' => $loop->first,
+                                        'border border-border text-text hover:bg-surface-alt' => ! $loop->first,
+                                    ])>
+                                        <x-heroicon-o-arrow-down-tray class="h-4 w-4" />
+                                        {{ __('member.download.variants.'.$variant) }}
+                                        @if ($file['size'])<span class="font-normal opacity-75">&middot; {{ number_format($file['size'] / 1048576, 0) }} MB</span>@endif
+                                    </a>
+                                @endforeach
                             @else
-                                <span class="inline-flex w-full cursor-not-allowed items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-text-muted">
-                                    {{ $platform['available'] ? 'Installer sedang disiapkan' : 'Segera hadir' }}
-                                </span>
+                                <span class="inline-flex w-full cursor-not-allowed items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-text-muted">Segera hadir</span>
                             @endif
                         </div>
                     </div>
                 @endforeach
             </div>
 
-            <p class="mt-6 text-center text-xs text-text-muted">
-                Windows mungkin menampilkan peringatan SmartScreen saat pertama kali dijalankan &mdash; klik <span class="font-medium">More info &rarr; Run anyway</span>.
+            <p class="mx-auto mt-6 max-w-3xl text-center text-xs text-text-muted">
+                Windows mungkin menampilkan peringatan SmartScreen &mdash; klik <span class="font-medium">More info &rarr; Run anyway</span>.
+                Di macOS, kalau aplikasi tidak bisa dibuka, buka <span class="font-medium">System Settings &rarr; Privacy &amp; Security &rarr; Open Anyway</span>.
+                Tidak yakin Mac kamu Intel atau Apple Silicon? Cek di <span class="font-medium">menu Apple &rarr; About This Mac</span> (Chip M1/M2/M3/M4 = Apple Silicon).
             </p>
         </section>
 

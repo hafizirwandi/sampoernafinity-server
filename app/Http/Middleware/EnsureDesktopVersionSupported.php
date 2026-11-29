@@ -23,7 +23,7 @@ class EnsureDesktopVersionSupported
             return response()->json([
                 'message' => 'Versi aplikasi ini sudah tidak didukung. Silakan update ke versi terbaru.',
                 'min_version' => DesktopRelease::minVersion(),
-                'download_url' => route('download.windows'),
+                'download_url' => route('download'),
             ], 426);
         }
 

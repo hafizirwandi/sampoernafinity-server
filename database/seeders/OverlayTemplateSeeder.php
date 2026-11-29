@@ -130,6 +130,19 @@ class OverlayTemplateSeeder extends Seeder
             ['vote-10', 'Ticker Banner', 'Satu baris memanjang ala breaking news.'],
         ];
 
+        $ttsStyles = [
+            ['tts-01', 'Classic Card', 'Kartu gelap dengan ikon speaker.'],
+            ['tts-02', 'Neon Glow', 'Teks neon menyala.'],
+            ['tts-03', 'Glass', 'Kartu kaca buram.'],
+            ['tts-04', 'Speech Bubble', 'Balon percakapan dengan avatar.'],
+            ['tts-05', 'Movie Subtitle', 'Subtitle film di bagian bawah.'],
+            ['tts-06', 'Karaoke', 'Kata menyala satu per satu saat dibacakan.'],
+            ['tts-07', 'RPG Dialog', 'Kotak dialog game retro.'],
+            ['tts-08', 'Gradient Pill', 'Pil gradasi oranye-merah muda.'],
+            ['tts-09', 'Minimal Shadow', 'Teks polos dengan bayangan tebal.'],
+            ['tts-10', 'News Lower Third', 'Lower-third ala berita TV.'],
+        ];
+
         foreach ([
             'goal-like' => $likeStyles,
             'goal-share' => $shareStyles,
@@ -140,6 +153,7 @@ class OverlayTemplateSeeder extends Seeder
             'subathon' => $timerStyles,
             'gift-alert' => $giftFxStyles,
             'voting' => $voteStyles,
+            'tts' => $ttsStyles,
         ] as $widget => $styles) {
             foreach ($styles as $index => [$key, $name, $description]) {
                 OverlayTemplate::firstOrCreate(
